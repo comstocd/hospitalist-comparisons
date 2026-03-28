@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hospitalist Opportunity Comparison</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f3ee; color: #1a1814; margin: 0; padding: 20px; }
+  h1 { font-size: 18px; font-weight: 600; margin-bottom: 4px; }
+  .meta { font-size: 12px; color: #6b6560; margin-bottom: 16px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; background: #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 12px rgba(0,0,0,0.08); }
+  thead th {
+    background: #f0ede8; color: #6b6560; font-weight: 500; font-size: 11px;
+    text-transform: uppercase; letter-spacing: 0.5px; padding: 8px 10px;
+    text-align: left; border-bottom: 2px solid #d8d3c8; white-space: nowrap;
+  }
+  tbody tr { border-bottom: 1px solid #edeae3; }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: #faf8f4; }
+  td { padding: 9px 10px; vertical-align: top; }
+  td.num { font-family: 'Courier New', monospace; font-size: 12px; white-space: nowrap; }
+  td.loc { font-weight: 500; white-space: nowrap; }
+  .sub { display: block; font-size: 11px; color: #6b6560; margin-top: 1px; }
+  .tag { display: inline-block; font-size: 10px; padding: 1px 5px; border-radius: 4px; margin-top: 3px; white-space: nowrap; }
+  .tag-risk   { background: #fdeaea; color: #b53232; }
+  .tag-pslf   { background: #e5f0fb; color: #1a5fa8; }
+  .tag-pslf2  { background: #e8f5ee; color: #2a7a4a; }
+  .tag-verify { background: #f0ede8; color: #6b6560; }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 2px; }
+  .d5 { background: #2a7a4a; }
+  .d4 { background: #5aa04a; }
+  .d3 { background: #c8a010; }
+  .d2 { background: #c87030; }
+  .d1 { background: #b53232; }
+  .d0 { background: #d8d3c8; }
+  .net-hi  { color: #2a7a4a; font-weight: 600; }
+  .net-mid { color: #8a6a10; font-weight: 600; }
+  .net-lo  { color: #b53232; font-weight: 600; }
+  .loan-row { display: flex; align-items: center; gap: 10px; padding: 0 0 14px; font-size: 12px; color: #6b6560; flex-wrap: wrap; }
+  .loan-row input { accent-color: #1a5fa8; width: 140px; }
+  .loan-val { font-family: 'Courier New', monospace; font-weight: 600; color: #1a1814; min-width: 50px; }
+  .footnote { font-size: 10px; color: #8a837a; margin-top: 16px; line-height: 1.6; }
+</style>
+</head>
+<body>
+<h1>Hospitalist Opportunity Comparison</h1>
+<div class="meta">2024 tax law &nbsp;·&nbsp; W-2 employee &nbsp;·&nbsp; 7-on/7-off &nbsp;·&nbsp; ~4,500 wRVUs &nbsp;·&nbsp; Single filer &nbsp;·&nbsp; Standard deduction</div>
+
+<div class="loan-row">
+  Annual loan payment:
+  <input type="range" min="0" max="50000" step="1000" value="0" oninput="update(+this.value)">
+  <span class="loan-val" id="lv">$0</span>
+  <span style="font-size:11px">(standard 10-yr repayment ≈ $27K/yr)</span>
+</div>
+
+<table>
+<thead>
+<tr>
+  <th>#</th>
+  <th>Location</th>
+  <th>Gross</th>
+  <th>Take-home</th>
+  <th>State tax</th>
+  <th>Rent/yr</th>
+  <th>Other COL</th>
+  <th>Net savings</th>
+  <th>Job security</th>
+  <th>PSLF</th>
+  <th>ID proximity</th>
+  <th>QoL / housing</th>
+  <th>Connectivity</th>
+  <th>Climate</th>
+</tr>
+</thead>
+<tbody id="tb"></tbody>
+</table>
+
+<div class="footnote">
+  <strong>Tax methodology:</strong> Federal income tax from 2024 IRS brackets ($14,600 standard deduction). FICA = SS 6.2% capped at $168,600 + Medicare 1.45% + 0.9% additional Medicare surtax &gt;$200K. State taxes from 2024 statutes: PA 3.07% flat; ID 5.695% flat; NY graduated effective 5.76% at $320K (no NYC); NH 0% wages; OR graduated effective 9.29% at $320K; ME effective 6.64% at $290K; VA effective 5.51%; MT 5.9% flat; CT effective 5.82%. Rent = Zillow/Apartment List median 1BR Q4 2024–Q1 2025. Other COL = geographically adjusted non-rent living expenses (food, transportation, utilities, insurance, etc.) per MIT Living Wage Calculator and BLS CPI regional indices. W-2 employee assumed throughout. Does not include 401K contributions, employer benefits value, or employer-covered expenses.
+</div>
+
+<script>
+const R = [
+  { name:"Sayre, PA",        state:"Pennsylvania",  gross:330000, fit:80764, fica:16408, st:10131, stpct:"3.07%", rent:10800, col:32000, sec:5, secNote:"Guthrie Health — stable nonprofit",         pslf:"confirmed", idp:3, idNote:"3 hrs NYC; Geisinger ID; Stony Brook reachable",   qol:2, qolNote:"Rural Southern Tier; tight community",      hous:5, housNote:"1BR $900/mo; homes $130–180K",               conn:2, connNote:"Small town; 90 min to Binghamton",           clim:2, climNote:"Cold winters; overcast" },
+  { name:"Idaho Falls, ID",  state:"Idaho",          gross:340000, fit:84264, fica:16643, st:18532, stpct:"5.45%", rent:13200, col:34000, sec:4, secNote:"EIRMC — verify nonprofit status",            pslf:"verify",    idp:3, idNote:"2.5 hrs U Utah (strong ID); limited local ID",    qol:4, qolNote:"Tetons, Yellowstone; growing city",           hous:4, housNote:"1BR $1,100/mo; median home $300–350K",        conn:3, connNote:"Decent regional airport; SLC 2.5 hrs",      clim:3, climNote:"Cold winters; 300+ sunny days/yr" },
+  { name:"Binghamton, NY",   state:"New York",       gross:320000, fit:77264, fica:16173, st:18424, stpct:"5.76%", rent:12000, col:32000, sec:4, secNote:"UHS system — stable regional network",      pslf:"verify",    idp:4, idNote:"3 hrs to NYC programs; SUNY Upstate 1.5 hrs",    qol:2, qolNote:"Post-industrial; limited amenities",           hous:5, housNote:"1BR $1,000/mo; homes $130–170K",             conn:3, connNote:"I-81/88 corridor; regional airport",         clim:2, climNote:"Among cloudiest cities in US" },
+  { name:"Nashua, NH",       state:"New Hampshire",  gross:310000, fit:73764, fica:15938, st:0,     stpct:"0%",    rent:21600, col:42000, sec:4, secNote:"Southern NH MC / Dartmouth affil.",         pslf:"verify",    idp:5, idNote:"90 min Dartmouth (tick-borne); 45 min Boston",   qol:4, qolNote:"Boston metro access; coastal NH; culture",     hous:2, housNote:"1BR $1,800/mo; median home $450K+",          conn:5, connNote:"Manchester airport; Boston 45 min",          clim:3, climNote:"New England 4 seasons; cold but manageable" },
+  { name:"Coos Bay, OR",     state:"Oregon",         gross:320000, fit:77264, fica:16173, st:29717, stpct:"9.29%", rent:11400, col:33000, sec:2, secNote:"Active loan default — state guarantee",    pslf:"likely",    idp:1, idNote:"4+ hrs from OHSU; no local subspecialty depth",   qol:3, qolNote:"Scenic Pacific coast; limited urban amenities",  hous:4, housNote:"1BR $950/mo; homes $250–350K",               conn:2, connNote:"No local airport; Eugene 2 hrs; very remote", clim:4, climNote:"Mild year-round; very rainy/overcast" },
+  { name:"Bozeman, MT",      state:"Montana",        gross:320000, fit:77264, fica:16173, st:18553, stpct:"5.80%", rent:27600, col:40000, sec:4, secNote:"Bozeman Health — stable growing nonprofit", pslf:"verify",    idp:2, idNote:"Limited academic adjacency; Billings 1.5 hrs",   qol:5, qolNote:"Skiing, hiking, fly fishing; vibrant small city", hous:1, housNote:"1BR $2,300/mo; median home $700K+",          conn:3, connNote:"Bozeman Yellowstone Intl; direct to hubs",    clim:3, climNote:"Cold winters with great snow; sunny summers" },
+  { name:"Fort Kent, ME",    state:"Maine",          gross:290000, fit:66764, fica:15468, st:19255, stpct:"6.64%", rent:8400,  col:30000, sec:4, secNote:"NMMC — rural CAH stability",               pslf:"verify",    idp:1, idNote:"4+ hrs from Bangor or Dartmouth; most isolated",  qol:2, qolNote:"Extreme rural northern Maine; harsh winters",   hous:5, housNote:"Cheapest in set; homes $80–120K",              conn:1, connNote:"No nearby airport; 4+ hrs from Bangor",        clim:1, climNote:"Among coldest regions of continental US" },
+  { name:"Hampton Roads, VA",state:"Virginia",       gross:300000, fit:70264, fica:15703, st:16533, stpct:"5.51%", rent:18000, col:38000, sec:4, secNote:"Sentara — large stable nonprofit network",  pslf:"verify",    idp:3, idNote:"EVMS local; Duke/UVA/VCU all within 2–2.5 hrs",  qol:4, qolNote:"Coastal mid-Atlantic; beach access; warm",      hous:3, housNote:"1BR $1,500/mo; homes $280–380K",             conn:4, connNote:"Norfolk Intl airport; I-64 corridor",         clim:5, climNote:"Best climate in set: mild winters, warm summers" },
+  { name:"Stamford, CT",     state:"Connecticut",    gross:300000, fit:70264, fica:15703, st:17450, stpct:"5.82%", rent:30000, col:50000, sec:4, secNote:"Stamford Health / Yale affil.",            pslf:"verify",    idp:5, idNote:"45 min NYC; Yale 45 min; Cornell/Columbia viable",qol:5, qolNote:"NYC metro access; excellent dining & culture",  hous:1, housNote:"1BR $2,500/mo; median home $600K+",          conn:5, connNote:"Metro-North to NYC 45 min; Bradley airport",  clim:3, climNote:"Coastal New England; 4 seasons; moderate snow" },
+];
+
+let loan = 0;
+
+function dots(n) {
+  let s = '';
+  for (let i = 1; i <= 5; i++) {
+    s += `<span class="dot ${i <= n ? 'd'+n : 'd0'}"></span>`;
+  }
+  return s;
+}
+
+function nc(v) { return v >= 145000 ? 'net-hi' : v >= 120000 ? 'net-mid' : 'net-lo'; }
+function fmt(n) { return '$' + Math.round(n / 1000) + 'K'; }
+
+function update(l) {
+  loan = l;
+  document.getElementById('lv').textContent = l === 0 ? '$0' : '$' + l.toLocaleString();
+  render();
+}
+
+function render() {
+  const sorted = [...R].sort((a, b) =>
+    (b.gross - b.fit - b.fica - b.st - b.rent - b.col - loan) -
+    (a.gross - a.fit - a.fica - a.st - a.rent - a.col - loan)
+  );
+  document.getElementById('tb').innerHTML = sorted.map((d, i) => {
+    const th = d.gross - d.fit - d.fica - d.st;
+    const net = th - d.rent - d.col - loan;
+    const pslfTag = d.pslf === 'confirmed'
+      ? `<span class="tag tag-pslf2">PSLF ✓</span>`
+      : d.pslf === 'likely'
+      ? `<span class="tag tag-pslf">PSLF likely</span>`
+      : `<span class="tag tag-verify">Verify</span>`;
+    const riskTag = d.sec <= 2 ? `<br><span class="tag tag-risk">⚠ Loan default</span>` : '';
+    return `<tr>
+      <td class="num">${i + 1}</td>
+      <td class="loc">${d.name}<span class="sub">${d.state}</span></td>
+      <td class="num">${fmt(d.gross)}</td>
+      <td class="num">${fmt(th)}</td>
+      <td class="num">${d.stpct}</td>
+      <td class="num">${fmt(d.rent)}</td>
+      <td class="num">${fmt(d.col)}</td>
+      <td class="num ${nc(net)}">${fmt(net)}</td>
+      <td>${dots(d.sec)}<span class="sub">${d.secNote}${riskTag}</span></td>
+      <td>${pslfTag}</td>
+      <td>${dots(d.idp)}<span class="sub">${d.idNote}</span></td>
+      <td>${dots(d.qol)} QoL &nbsp;${dots(d.hous)} Hsng<span class="sub">${d.qolNote}<br>${d.housNote}</span></td>
+      <td>${dots(d.conn)}<span class="sub">${d.connNote}</span></td>
+      <td>${dots(d.clim)}<span class="sub">${d.climNote}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+render();
+</script>
+</body>
+</html>
